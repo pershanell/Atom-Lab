@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atom Lab v7</title>
+<style>
+:root{--ink:#111827;--muted:#6b7280;--line:#d1d5db;--green:#15803d;--red:#e11d48;--neutron:#22c55e;--electron:#1e3a8a;--navy:#16324A;--teal:#2E8F8A;--gold:#D9A441}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#f4f6f8}.game{height:100vh;width:100vw;display:grid;grid-template-columns:minmax(55%,1fr) minmax(330px,38%)}#atomArea{position:relative;overflow:hidden;background:#f7f8fa}#nucleusBlur{position:absolute;left:50%;top:50%;width:160px;height:160px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle, rgba(0,0,0,.72) 0%, rgba(40,40,40,.46) 16%, rgba(100,100,100,.24) 36%, rgba(170,170,170,.10) 60%, rgba(235,235,235,0) 78%);filter:blur(8px);z-index:0;pointer-events:none}#atomCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}.panel{border-left:1px solid var(--line);background:#fff;padding:18px 20px;display:flex;flex-direction:column;gap:12px;overflow:auto}h1{margin:-18px -20px 4px -20px;padding:16px 20px 14px;font-size:30px;line-height:1;letter-spacing:.03em;color:#fff;background:linear-gradient(120deg,var(--navy) 0%,var(--navy) 62%,var(--teal) 100%);border-bottom:4px solid var(--gold)}.targetRow{display:grid;grid-template-columns:1.35fr .7fr .7fr .7fr;gap:8px}.targetCell{border:1px solid var(--line);border-radius:10px;padding:8px 6px;text-align:center;background:#f9fafb}.targetCell.elementTarget{border:2px solid var(--teal);background:#fff}.targetCell.cellA{background:#e9f4f3;border-color:var(--teal)}.targetCell.cellZ{background:var(--navy);border-color:var(--navy)}.targetCell.cellZ .label{color:#b9c8d4}.targetCell.cellZ .value{color:#fff}.targetCell.cellE{background:#faf1dc;border-color:var(--gold)}.targetCell .label{font-size:12px;color:var(--muted)}.targetCell .value{font-size:22px;font-weight:700;min-height:25px}.elementTarget{display:flex;align-items:center;justify-content:center}.elementTarget .value{font-size:18px;white-space:pre}.buildNotation{min-height:56px;border:2px solid var(--teal);border-radius:10px;background:#f9fafb;display:flex;align-items:center;justify-content:center;font-weight:700}.nuclide{display:inline-grid;grid-template-columns:auto auto;grid-template-rows:auto auto;align-items:center;column-gap:4px}.nuclide .mass{grid-column:1;grid-row:1;font-size:16px;align-self:end}.nuclide .atomic{grid-column:1;grid-row:2;font-size:16px;align-self:start;background:transparent;color:var(--ink);border:0}.nuclide .sym{grid-column:2;grid-row:1 / span 2;font-size:34px;line-height:1}.particleRow{display:grid;grid-template-columns:1fr 54px 42px 42px;gap:8px;align-items:center}.particleName{font-weight:700;display:flex;align-items:center;gap:6px}.countBadge{display:inline-block;justify-self:center;min-width:34px;text-align:center;border:1px solid var(--line);border-radius:999px;padding:2px 8px;background:#f9fafb;color:#111827;font-weight:700;font-size:13px}.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px}.p{background:var(--red)}.n{background:var(--neutron)}.e{background:var(--electron);box-shadow:0 0 8px #1e3a8a}button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 10px;font-weight:700;cursor:pointer}button:hover:not(:disabled){background:#f3f4f6}button:disabled{opacity:.38;cursor:not-allowed}.wide{width:100%}.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.atomic{background:var(--teal);color:#fff;border-color:var(--teal)}.atomic:hover:not(:disabled){background:#256f6b;border-color:#256f6b}.ghostGold{border:2px solid var(--gold);color:var(--navy)}.ghostGold:hover:not(:disabled){background:#faf1dc}select#difficultySelect{border:1px solid var(--line);background-color:#fff;border-radius:10px;padding:9px 26px 9px 10px;font-weight:700;font-family:inherit;font-size:14px;color:var(--ink);cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path fill='%23111827' d='M5 7l5 5 5-5z'/></svg>");background-repeat:no-repeat;background-position:right 8px center;background-size:14px}select#difficultySelect:hover{background-color:#f3f4f6}.readouts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.readout{font-size:14px;background:#f9fafb;border:1px solid var(--line);border-radius:10px;padding:8px}.readoutAttempt{border-left:4px solid var(--gold)}.readoutScore{border-left:4px solid var(--teal)}.message{min-height:24px;font-weight:700}.success{color:#15803d}.mismatch{color:#b91c1c}.modalBack{position:fixed;inset:0;background:rgba(0,0,0,.28);display:none;place-items:center;z-index:10}.modal{width:min(420px,92vw);background:white;border-radius:14px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.25)}.modal h2{margin:0 0 8px}.modal p,.modal li{font-size:14px;line-height:1.4}.modal ul{padding-left:20px}@media(max-width:760px){.game{grid-template-columns:1fr;grid-template-rows:55vh 45vh}.panel{border-left:0;border-top:1px solid var(--line);padding:12px}.targetCell .value{font-size:18px}h1{font-size:26px;margin:-12px -12px 4px -12px}}
+</style>
+</head>
+<body>
+<div class="game">
+  <section id="atomArea"><div id="nucleusBlur" aria-hidden="true"></div><canvas id="atomCanvas"></canvas></section>
+  <aside class="panel">
+    <h1>Atom Lab</h1>
+    <div class="targetRow">
+      <div class="targetCell elementTarget"><div class="value" id="symbol"></div></div>
+      <div class="targetCell cellA"><div class="label">A</div><div class="value" id="massNo"></div></div>
+      <div class="targetCell cellZ"><div class="label">Z</div><div class="value" id="atomicNo"></div></div>
+      <div class="targetCell cellE"><div class="label">e</div><div class="value" id="electronNo"></div></div>
+    </div>
+    <div class="buildNotation" id="buildNotation" aria-label="current atom display"></div>
+    <div class="particleRow" id="protonControl"><div class="particleName"><span class="dot p"></span>Proton</div><span class="countBadge" id="protonCount">0</span><button class="arrowBtn" data-kind="proton" data-action="add">▲</button><button class="arrowBtn" data-kind="proton" data-action="remove">▼</button></div>
+    <div class="particleRow" id="neutronControl"><div class="particleName"><span class="dot n"></span>Neutron</div><span class="countBadge" id="neutronCount">0</span><button class="arrowBtn" data-kind="neutron" data-action="add">▲</button><button class="arrowBtn" data-kind="neutron" data-action="remove">▼</button></div>
+    <div class="particleRow" id="electronControl"><div class="particleName"><span class="dot e"></span>Electron</div><span class="countBadge" id="electronCount">0</span><button class="arrowBtn" data-kind="electron" data-action="add">▲</button><button class="arrowBtn" data-kind="electron" data-action="remove">▼</button></div>
+    <button class="wide atomic" id="matchBtn">Atomic Match</button>
+    <button class="wide ghostGold" id="reloadBtn">Reload</button>
+    <div class="row2"><button id="helpBtn">Instructions</button><select id="difficultySelect" aria-label="Difficulty"><option value="" disabled>Difficulty</option><option value="neutral" selected>Neutral Atoms Only</option><option value="ions">Include Ions</option></select></div>
+    <div class="readouts"><div class="readout readoutAttempt">Attempt: <strong id="attempt">0</strong>/20</div><div class="readout readoutScore">Correct: <strong id="score">0</strong></div></div>
+    <div id="message" class="message"></div>
+  </aside>
+</div>
+<div class="modalBack" id="helpModal"><div class="modal"><h2>Instructions</h2><p>Build the atom shown by the A, Z and e- numbers.</p><button class="wide" data-close="helpModal">Close</button></div></div>
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('atomCanvas');
+const ctx=canvas.getContext('2d');
+const atomArea=document.getElementById('atomArea');
+const ui={symbol:document.getElementById('symbol'),massNo:document.getElementById('massNo'),atomicNo:document.getElementById('atomicNo'),electronNo:document.getElementById('electronNo'),attempt:document.getElementById('attempt'),score:document.getElementById('score'),message:document.getElementById('message'),protonCount:document.getElementById('protonCount'),neutronCount:document.getElementById('neutronCount'),electronCount:document.getElementById('electronCount'),buildNotation:document.getElementById('buildNotation')};
+const elements=[{name:'Hydrogen',s:'H',z:1,m:[1,2]},{name:'Helium',s:'He',z:2,m:[4]},{name:'Lithium',s:'Li',z:3,m:[7]},{name:'Beryllium',s:'Be',z:4,m:[9]},{name:'Boron',s:'B',z:5,m:[11]},{name:'Carbon',s:'C',z:6,m:[12,13]},{name:'Nitrogen',s:'N',z:7,m:[14]},{name:'Oxygen',s:'O',z:8,m:[16,18]},{name:'Fluorine',s:'F',z:9,m:[19]},{name:'Neon',s:'Ne',z:10,m:[20]},{name:'Sodium',s:'Na',z:11,m:[23]},{name:'Magnesium',s:'Mg',z:12,m:[24]},{name:'Aluminium',s:'Al',z:13,m:[27]},{name:'Silicon',s:'Si',z:14,m:[28]},{name:'Phosphorus',s:'P',z:15,m:[31]},{name:'Sulfur',s:'S',z:16,m:[32,34]},{name:'Chlorine',s:'Cl',z:17,m:[35,37]},{name:'Argon',s:'Ar',z:18,m:[40]},{name:'Potassium',s:'K',z:19,m:[39]},{name:'Calcium',s:'Ca',z:20,m:[40]}];
+const MAX_PARTICLES=40;
+const shellCaps=[2,8,8,22];
+const colours={proton:'#e11d48',neutron:'#22c55e',electron:'#1e3a8a'};
+const controls={proton:'protonControl',neutron:'neutronControl',electron:'electronControl'};
+const ionCharges={H:[1],Li:[1],Be:[2],N:[-3],O:[-2],F:[-1],Na:[1],Mg:[2],Al:[3],P:[-3],S:[-2],Cl:[-1],K:[1],Ca:[2]};
+let difficulty='neutral';
+const TOTAL_ATTEMPTS=20;
+let target=null,attemptNumber=0,correctCount=0,requeueQueue=[],lastT=0,spin=0;
+const build={protons:0,neutrons:0,electrons:0};
+let particles=[];
+function resize(){const dpr=Math.max(1,window.devicePixelRatio||1);const r=atomArea.getBoundingClientRect();canvas.width=Math.floor(r.width*dpr);canvas.height=Math.floor(r.height*dpr);canvas.style.width=r.width+'px';canvas.style.height=r.height+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}
+function centre(){const r=atomArea.getBoundingClientRect();return{x:r.width/2,y:r.height/2}}
+function shellCountFromProtons(p){if(p<=0)return 0;if(p<=2)return 1;if(p<=10)return 2;if(p<=18)return 3;return 4}
+function builtShellCount(){return shellCountFromProtons(build.protons)}
+function elementForProtons(z){return elements.find(el=>el.z===z)||null}
+function updateBuildNotation(){const el=elementForProtons(build.protons);if(!el){ui.buildNotation.textContent='';return}const mass=build.protons+build.neutrons;ui.buildNotation.innerHTML='<span class="nuclide"><span class="mass">'+mass+'</span><span class="atomic">'+build.protons+'</span><span class="sym">'+el.s+'</span></span>'}
+function shellCapacity(){let total=0;for(let i=0;i<builtShellCount();i++)total+=shellCaps[i];return total}
+function shrinkInPeriod(){const p=build.protons;if(p<=1)return 0;if(p<=2)return (p-1)*4;if(p<=10)return (p-3)*4;if(p<=18)return (p-11)*4;return (p-19)*4}
+function shellRadii(){const n=builtShellCount();if(build.protons<=0||n===0)return[];const base=[126,196,266,336];const shrink=shrinkInPeriod();return base.slice(0,n).map((r,i)=>Math.max(70+i*48,r-shrink))}
+function electronTargetSlots(){const c=centre(),radii=shellRadii(),slots=[];let remaining=build.electrons;for(let s=0;s<radii.length;s++){const fill=Math.max(0,Math.min(shellCaps[s],remaining));remaining-=fill;if(fill<=0)continue;for(let i=0;i<fill;i++){let a;if(fill===1){a=-Math.PI/2}else if(fill===2){a=-Math.PI/2+i*Math.PI}else{a=-Math.PI/2+i*Math.PI*2/fill}slots.push({x:c.x+Math.cos(a)*radii[s],y:c.y+Math.sin(a)*radii[s],shell:s})}}return slots}
+function controlPoint(kind){const row=document.getElementById(controls[kind]).getBoundingClientRect();const ar=atomArea.getBoundingClientRect();return{x:Math.max(ar.width-4,row.left-ar.left),y:row.top-ar.top+row.height/2}}
+function sound(kind){try{const AC=window.AudioContext||window.webkitAudioContext;const ac=sound.ctx||(sound.ctx=new AC());const osc=ac.createOscillator();const gain=ac.createGain();const now=ac.currentTime;osc.connect(gain);gain.connect(ac.destination);if(kind==='pop'){osc.type='triangle';osc.frequency.setValueAtTime(360,now);osc.frequency.exponentialRampToValueAtTime(130,now+.1);gain.gain.setValueAtTime(.035,now);gain.gain.exponentialRampToValueAtTime(.0001,now+.12);osc.start(now);osc.stop(now+.13)}else{osc.type='sine';osc.frequency.setValueAtTime(240,now);osc.frequency.exponentialRampToValueAtTime(610,now+.16);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.03,now+.04);gain.gain.exponentialRampToValueAtTime(.0001,now+.18);osc.start(now);osc.stop(now+.19)}}catch(e){}}
+function resetBuild(){build.protons=0;build.neutrons=0;build.electrons=0;particles=[];updateControls()}
+function removeUnsupportedElectrons(){if(build.protons<=0){build.electrons=0;for(const p of particles){if(p.kind==='electron')p.removing=true}return}const cap=Math.min(MAX_PARTICLES,shellCapacity());if(build.electrons>cap)build.electrons=cap;let seen=0;for(const p of particles){if(p.kind==='electron'&&!p.removing){seen++;if(seen>build.electrons)p.removing=true}}}
+function updateControls(){removeUnsupportedElectrons();const cap=Math.min(MAX_PARTICLES,shellCapacity());ui.protonCount.textContent=build.protons;ui.neutronCount.textContent=build.neutrons;ui.electronCount.textContent=build.electrons;updateBuildNotation();document.querySelector('[data-kind="electron"][data-action="add"]').disabled=cap===0||build.electrons>=cap;document.querySelector('[data-kind="electron"][data-action="remove"]').disabled=build.electrons<=0;document.querySelector('[data-kind="proton"][data-action="add"]').disabled=build.protons>=MAX_PARTICLES;document.querySelector('[data-kind="proton"][data-action="remove"]').disabled=build.protons<=0;document.querySelector('[data-kind="neutron"][data-action="add"]').disabled=build.neutrons>=MAX_PARTICLES;document.querySelector('[data-kind="neutron"][data-action="remove"]').disabled=build.neutrons<=0}
+function addParticle(kind){const cap=Math.min(MAX_PARTICLES,shellCapacity());if(kind==='proton'&&build.protons>=MAX_PARTICLES)return;if(kind==='neutron'&&build.neutrons>=MAX_PARTICLES)return;if(kind==='electron'&&(cap===0||build.electrons>=cap))return;if(kind==='proton')build.protons++;if(kind==='neutron')build.neutrons++;if(kind==='electron')build.electrons++;const c=centre(),start=controlPoint(kind);let tx=c.x,ty=c.y;if(kind==='electron'){const slot=electronTargetSlots()[build.electrons-1];tx=slot.x;ty=slot.y}else{const a=Math.random()*Math.PI*2,d=Math.random()*8;tx=c.x+Math.cos(a)*d;ty=c.y+Math.sin(a)*d}particles.push({kind,x:start.x,y:start.y,vx:0,vy:0,tx,ty,alpha:0,age:0,arriving:true,removing:false,flash:0,r:kind==='electron'?5:6});updateControls();sound('whoosh')}
+function removeParticle(kind){if(build[kind+'s']<=0)return;build[kind+'s']--;const p=[...particles].reverse().find(q=>q.kind===kind&&!q.removing);if(p)p.removing=true;if(kind==='proton')removeUnsupportedElectrons();updateControls();sound('pop')}
+function chargeSuperscript(c){if(!c)return'';const sign=c>0?'⁺':'⁻';const a=Math.abs(c);const digit=a===1?'':(a===2?'²':a===3?'³':String(a));return digit+sign}
+function pickPayload(){let el,charge=0;if(difficulty==='ions'){const pool=elements.filter(e=>ionCharges[e.s]);el=pool[Math.floor(Math.random()*pool.length)];const opts=ionCharges[el.s];charge=opts[Math.floor(Math.random()*opts.length)]}else{el=elements[Math.floor(Math.random()*elements.length)]}const A=el.m[0];const e=el.z-charge;return{name:el.name,symbol:el.s,z:el.z,A,e,charge}}
+function applyTarget(payload){target=payload;resetBuild();ui.symbol.textContent=target.name+'     '+target.symbol+chargeSuperscript(target.charge);ui.massNo.textContent=target.A;ui.atomicNo.textContent=target.z;ui.electronNo.textContent=target.e;ui.message.textContent='';ui.message.className='message';document.getElementById('matchBtn').disabled=false}
+function nextRound(){attemptNumber++;if(attemptNumber>TOTAL_ATTEMPTS){finishSession();return}ui.attempt.textContent=attemptNumber;let dueIdx=-1,dueVal=Infinity;for(let i=0;i<requeueQueue.length;i++){if(requeueQueue[i].due<=attemptNumber&&requeueQueue[i].due<dueVal){dueVal=requeueQueue[i].due;dueIdx=i}}const payload=dueIdx!==-1?requeueQueue.splice(dueIdx,1)[0].payload:pickPayload();applyTarget(payload)}
+function finishSession(){target=null;ui.buildNotation.textContent='';ui.message.textContent='Session complete: '+correctCount+' / '+TOTAL_ATTEMPTS+' correct.';ui.message.className='message success';document.getElementById('matchBtn').disabled=true}
+function fullReset(){attemptNumber=0;correctCount=0;requeueQueue=[];ui.score.textContent=correctCount;nextRound()}
+function check(){if(!target)return;const ok=build.protons===target.z&&build.neutrons===target.A-target.z&&build.electrons===target.e;document.getElementById('matchBtn').disabled=true;if(ok){correctCount++;ui.score.textContent=correctCount;ui.message.textContent='Atomic match.';ui.message.className='message success';setTimeout(nextRound,850)}else{requeueQueue.push({due:attemptNumber+4,payload:target});ui.message.textContent='Mismatch. Moving on.';ui.message.className='message mismatch';setTimeout(nextRound,850)}}
+
+function liquidNucleusForces(dt,c){
+  const ns=particles.filter(p=>(p.kind==='proton'||p.kind==='neutron')&&!p.removing&&!p.arriving);
+  if(!ns.length)return;
+  const radius=Math.max(12,Math.min(34,8+ns.length*1.35));
+  for(const p of ns){
+    const dx=c.x-p.x,dy=c.y-p.y,d=Math.max(.01,Math.hypot(dx,dy));
+    const pull=d>radius*.55?.034:.012;
+    p.vx+=dx*pull*dt*60;
+    p.vy+=dy*pull*dt*60;
+    p.vx+=(Math.random()-.5)*0.336;
+    p.vy+=(Math.random()-.5)*0.336;
+    if(d>radius){
+      const nx=dx/d,ny=dy/d;
+      p.vx+=nx*(d-radius)*.08;
+      p.vy+=ny*(d-radius)*.08;
+    }
+  }
+  for(let i=0;i<ns.length;i++){
+    for(let j=i+1;j<ns.length;j++){
+      const a=ns[i],b=ns[j];
+      const dx=b.x-a.x,dy=b.y-a.y,d=Math.max(.01,Math.hypot(dx,dy));
+      const nx=dx/d,ny=dy/d;
+      const touch=a.r+b.r+.2;
+      if(d<touch){
+        const push=(touch-d)*.52;
+        a.x-=nx*push;a.y-=ny*push;b.x+=nx*push;b.y+=ny*push;
+        const rel=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+        if(rel<0){const impulse=-rel*.42;a.vx-=nx*impulse;a.vy-=ny*impulse;b.vx+=nx*impulse;b.vy+=ny*impulse;}
+      }else if(d<touch*2.2){
+        const attract=.0063*dt*60;
+        a.vx+=nx*attract;a.vy+=ny*attract;b.vx-=nx*attract;b.vy-=ny*attract;
+      }
+    }
+  }
+}
+function separateNucleons(){const c=centre();const ns=particles.filter(p=>(p.kind==='proton'||p.kind==='neutron')&&!p.removing&&!p.arriving);const limit=Math.max(14,Math.min(36,9+ns.length*1.4));for(let pass=0;pass<4;pass++){for(let i=0;i<ns.length;i++){for(let j=i+1;j<ns.length;j++){const a=ns[i],b=ns[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);const min=a.r+b.r+.2;if(d<.01){dx=Math.random()-.5;dy=Math.random()-.5;d=Math.hypot(dx,dy)}if(d<min){const push=(min-d)/2,nx=dx/d,ny=dy/d;a.x-=nx*push;a.y-=ny*push;b.x+=nx*push;b.y+=ny*push}}}for(const p of ns){const dx=p.x-c.x,dy=p.y-c.y,d=Math.max(.01,Math.hypot(dx,dy));if(d>limit){p.x=c.x+dx/d*limit;p.y=c.y+dy/d*limit;p.vx*=.45;p.vy*=.45}}}}
+let clumpTimer=0;
+function shuffled(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a}
+function breakNucleonClumps(dt){
+  clumpTimer+=dt;
+  if(clumpTimer<0.45)return;
+  clumpTimer=0;
+  const nsAll=particles.filter(p=>(p.kind==='proton'||p.kind==='neutron')&&!p.removing&&!p.arriving);
+  if(nsAll.length<4)return;
+  const ns=shuffled(nsAll);
+  const touch=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)<a.r+b.r+2.2;
+  const visited=new Set();
+  for(const seed of ns){
+    if(visited.has(seed))continue;
+    const cluster=[seed],stack=[seed];
+    visited.add(seed);
+    while(stack.length){
+      const cur=stack.pop();
+      for(const other of ns){
+        if(other.kind!==cur.kind||visited.has(other))continue;
+        if(touch(cur,other)){visited.add(other);cluster.push(other);stack.push(other)}
+      }
+    }
+    if(cluster.length>3){
+      const candidates=[];
+      for(const m of cluster){
+        for(const other of ns){
+          if(other.kind===m.kind)continue;
+          candidates.push({m,other,d:Math.hypot(other.x-m.x,other.y-m.y)});
+        }
+      }
+      if(candidates.length){
+        candidates.sort((x,y)=>x.d-y.d);
+        const pool=candidates.slice(0,Math.min(4,candidates.length));
+        const pick=pool[Math.floor(Math.random()*pool.length)];
+        const tmp=pick.m.kind;pick.m.kind=pick.other.kind;pick.other.kind=tmp;
+        pick.m.flash=1;pick.other.flash=1;
+        sound('pop');
+      }
+      return;
+    }
+  }
+}
+function update(dt){removeUnsupportedElectrons();const c=centre(),slots=electronTargetSlots();liquidNucleusForces(dt,c);breakNucleonClumps(dt);let ei=0;for(const p of particles){p.age+=dt;if(p.flash>0)p.flash=Math.max(0,p.flash-dt*2.2);if(p.kind==='electron'){const s=slots[ei++]||{x:p.x,y:p.y};p.tx=s.x;p.ty=s.y;const ease=.055;p.vx+=(p.tx-p.x)*ease*dt*6;p.vy+=(p.ty-p.y)*ease*dt*6;p.vx*=.88;p.vy*=.88}else if(p.arriving){const dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy);p.vx+=dx*.038*dt*60;p.vy+=dy*.038*dt*60;p.vx*=.88;p.vy*=.88;if(d<8||p.age>.9){p.arriving=false;p.vx*=.3;p.vy*=.3}}else{p.vx*=.90;p.vy*=.90}p.x+=p.vx;p.y+=p.vy;p.alpha=p.removing?p.alpha-dt*3.4:Math.min(1,p.alpha+dt*3)}separateNucleons();particles=particles.filter(p=>p.alpha>0||!p.removing);updateControls()}
+function drawNucleusReference(c){const g=ctx.createRadialGradient(c.x,c.y,0,c.x,c.y,72);g.addColorStop(0,'rgba(0,0,0,.60)');g.addColorStop(.18,'rgba(45,45,45,.40)');g.addColorStop(.45,'rgba(115,115,115,.18)');g.addColorStop(.74,'rgba(175,175,175,.07)');g.addColorStop(1,'rgba(230,230,230,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(c.x,c.y,72,0,Math.PI*2);ctx.fill()}
+function draw(){const r=atomArea.getBoundingClientRect(),c=centre();ctx.clearRect(0,0,r.width,r.height);drawNucleusReference(c);const radii=shellRadii();if(radii.length>0){ctx.strokeStyle='rgba(115,125,140,.44)';ctx.lineWidth=1.25;for(const sr of radii){ctx.beginPath();ctx.arc(c.x,c.y,sr,0,Math.PI*2);ctx.stroke()}}for(const p of particles){ctx.globalAlpha=Math.max(0,Math.min(1,p.alpha));ctx.fillStyle=colours[p.kind];if(p.kind==='electron'){ctx.shadowColor='#1e3a8a';ctx.shadowBlur=9}else{ctx.shadowBlur=0}ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;if(p.kind!=='electron'){ctx.globalAlpha=Math.max(0,Math.min(.16,p.alpha*.16));ctx.beginPath();ctx.arc(p.x,p.y,p.r+3,0,Math.PI*2);ctx.fill()}if(p.flash>0){ctx.globalAlpha=p.flash;ctx.strokeStyle='#D9A441';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,p.r+4+(1-p.flash)*6,0,Math.PI*2);ctx.stroke()}ctx.globalAlpha=1}}
+function loop(t){if(!lastT)lastT=t;const dt=Math.min(.04,(t-lastT)/1000);lastT=t;update(dt);draw();requestAnimationFrame(loop)}
+document.querySelectorAll('.arrowBtn').forEach(b=>b.addEventListener('click',()=>{if(b.disabled)return;b.dataset.action==='add'?addParticle(b.dataset.kind):removeParticle(b.dataset.kind)}));
+document.getElementById('reloadBtn').addEventListener('click',fullReset);document.getElementById('matchBtn').addEventListener('click',check);document.getElementById('helpBtn').addEventListener('click',()=>document.getElementById('helpModal').style.display='grid');document.getElementById('difficultySelect').addEventListener('change',e=>{difficulty=e.target.value||'neutral';fullReset()});document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.close).style.display='none'));document.querySelectorAll('.modalBack').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.style.display='none'}));
+window.addEventListener('resize',resize);resize();fullReset();requestAnimationFrame(loop);
+window.__atomLabTest={build,shellCountFromProtons,builtShellCount,shellCapacity,shellRadii,electronTargetSlots,invariant:function(){return {protons:build.protons,neutrons:build.neutrons,electrons:build.electrons,shells:shellRadii().length,capacity:Math.min(MAX_PARTICLES,shellCapacity()),targets:electronTargetSlots().length,max:MAX_PARTICLES}}};
+})();
+</script>
+</body>
+</html>
